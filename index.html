@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyBlog - ကိုယ်ပိုင် Blog</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4267B2;
+            --secondary-color: #898F9C;
+            --background-color: #f0f2f5;
+            --card-color: #ffffff;
+            --text-color: #1c1e21;
+            --success-color: #42b983;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 8px;
+        }
+        
+        .menu-toggle {
+            display: block;
+            font-size: 20px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .nav-links {
+            display: none;
+            position: fixed;
+            top: 56px;
+            left: 0;
+            width: 100%;
+            background-color: var(--primary-color);
+            flex-direction: column;
+            padding: 15px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-links.active {
+            display: flex;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        /* Post Create Card */
+        .create-post {
+            background-color: var(--card-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .create-post-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .create-post-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            background-color: var(--background-color);
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+        
+        .create-post-actions {
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #eee;
+            padding-top: 12px;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-size: 14px;
+        }
+        
+        .action-btn:hover {
+            background-color: var(--background-color);
+        }
+        
+        /* Posts Feed */
+        .posts-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .post {
+            background-color: var(--card-color);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        
+        .post-header-info h4 {
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+        
+        .post-header-info p {
+            font-size: 12px;
+            color: var(--secondary-color);
+        }
+        
+        .post-content {
+            margin-bottom: 12px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        
+        .post-image {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            max-height: 300px;
+            object-fit: cover;
+        }
+        
+        .post-actions {
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+            margin-bottom: 10px;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--card-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--secondary-color);
+            font-size: 12px;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+        
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 3px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        
+        .modal-content {
+            background-color: var(--card-color);
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .close-btn {
+            cursor: pointer;
+            font-size: 24px;
+            color: var(--secondary-color);
+        }
+        
+        .modal-body textarea {
+            width: 100%;
+            height: 150px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: vertical;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        
+        .file-upload {
+            display: block;
+            margin-bottom: 15px;
+            padding: 12px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .file-upload i {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: var(--secondary-color);
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 15px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* Responsive Styles */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 750px;
+            }
+            
+            .menu-toggle {
+                display: none;
+            }
+            
+            .nav-links {
+                display: flex;
+                position: static;
+                flex-direction: row;
+                width: auto;
+                background: none;
+                box-shadow: none;
+                padding: 0;
+            }
+            
+            .nav-links a {
+                border: none;
+                padding: 5px 15px;
+            }
+        }
+        
+        @media (min-width: 992px) {
+            .container {
+                max-width: 980px;
+            }
+            
+            .main-content {
+                display: grid;
+                grid-template-columns: 1fr 2fr;
+                gap: 20px;
+            }
+            
+            .sidebar {
+                display: block;
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1140px;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr 2fr 1fr;
+            }
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            display: none;
+            background-color: var(--card-color);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-section h3 {
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 16px;
+        }
+        
+        .sidebar-list {
+            list-style: none;
+        }
+        
+        .sidebar-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f2f5;
+            font-size: 14px;
+        }
+        
+        /* Loading animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--background-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Welcome Message */
+        .welcome-message {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .welcome-message h2 {
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .welcome-message p {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .domain-name {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-blog"></i> MyBlog
+            </div>
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="nav-links" id="navLinks">
+                <a href="#"><i class="fas fa-home"></i> ပင်မစာမျက်နှာ</a>
+                <a href="#"><i class="fas fa-image"></i> ဓာတ်ပုံများ</a>
+                <a href="#"><i class="fas fa-user"></i> ကျွန်ုပ်အကြောင်း</a>
+                <a href="#"><i class="fas fa-phone"></i> ဆက်သွယ်ရန်</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container main-content">
+        <!-- Welcome Message -->
+        <div class="welcome-message">
+            <h2>သင့်ကိုယ်ပိုင် Blog ကို ကြိုဆိုပါသည်</h2>
+            <p>ဤနေရာတွင် သင်သည် ပို့စ်များနှင့် ဓာတ်ပုံများကို Facebook ကဲ့သို့ လွယ်ကူစွာ တင်နိုင်ပါသည်</p>
+            <div class="domain-name">www.yourblog.com</div>
+        </div>
+        
+        <!-- Main Feed -->
+        <main class="feed">
+            <!-- Create Post Card -->
+            <div class="create-post">
+                <div class="create-post-input">
+                    <div class="avatar">U</div>
+                    <input type="text" placeholder="မင်းရဲ့စိတ်ကူးကို မျှဝေပါ..." id="postInput" onclick="openModal('text')">
+                </div>
+                <div class="create-post-actions">
+                    <div class="action-btn" onclick="openModal('photo')">
+                        <i class="fas fa-image" style="color: var(--success-color);"></i> ဓာတ်ပုံ
+                    </div>
+                    <div class="action-btn" onclick="openModal('video')">
+                        <i class="fas fa-video" style="color: #e42645;"></i> ဗီဒီယို
+                    </div>
+                    <div class="action-btn" onclick="openModal('text')">
+                        <i class="fas fa-edit" style="color: #f7b928;"></i> ပို့စ်
+                    </div>
+                </div>
+            </div>
+
+            <!-- Posts Feed -->
+            <div class="posts-feed">
+                <!-- Sample Post 1 -->
+                <div class="post">
+                    <div class="post-header">
+                        <div class="avatar">U</div>
+                        <div class="post-header-info">
+                            <h4>User Name</h4>
+                            <p>အချိန် - ၂ နာရီ အကြာ</p>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>ဒီနေ့ မိုးလင်းခန်းမှာ မြင်ရတဲ့ နေရောင်ခြည်အလှတွေကို မျှဝေချင်ပါတယ်။ သဘာဝရဲ့ အလှတရားတွေဟာ အမြဲတမ်း အံ့ဩစရာပါပဲ။</p>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=900&q=80" alt="Post image" class="post-image">
+                    <div class="post-actions">
+                        <div class="action-btn"><i class="far fa-thumbs-up"></i> ကြိုက်တယ် (၁၂)</div>
+                        <div class="action-btn"><i class="far fa-comment"></i> မှတ်ချက် (၅)</div>
+                        <div class="action-btn"><i class="far fa-share-square"></i> ဝေမျှမည် (၂)</div>
+                    </div>
+                </div>
+
+                <!-- Sample Post 2 -->
+                <div class="post">
+                    <div class="post-header">
+                        <div class="avatar">U</div>
+                        <div class="post-header-info">
+                            <h4>User Name</h4>
+                            <p>အချိန် - ၁ ရက် အကြာ</p>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>ဒီနေ့ ချက်ပြုတ်ထားတဲ့ ရှမ်းခေါက်ဆွဲဟင်းနှစ်ပွဲလေး။ အိမ်မှာလုပ်တာဆိုတော့ လတ်�လတ်ဆတ်ဆတ်နဲ့ ကျန်းမာရေးနဲ့လည်း ညီညွတ်ပါတယ်။</p>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1546549032-9571cd6b27df?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=900&q=80" alt="Post image" class="post-image">
+                    <div class="post-actions">
+                        <div class="action-btn"><i class="far fa-thumbs-up"></i> ကြိုက်တယ် (၃၂)</div>
+                        <div class="action-btn"><i class="far fa-comment"></i> မှတ်ချက် (၁၅)</div>
+                        <div class="action-btn"><i class="far fa-share-square"></i> ဝေမျှမည် (၈)</div>
+                    </div>
+                </div>
+                
+                <!-- Loading more posts -->
+                <div class="loading">
+                    <div class="loader"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Sidebar - Hidden on mobile -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>ကျွန်ုပ်အကြောင်း</h3>
+                <div class="user-profile">
+                    <div class="avatar" style="width: 60px; height: 60px; margin-bottom: 10px;">U</div>
+                    <h4>User Name</h4>
+                    <p>ဒီသည် ကျွန်ုပ်၏ ကိုယ်ပိုင် blog စာမျက်နှာဖြစ်ပါသည်။ နေ့စဉ်ဘဝမှတ်တမ်းများနှင့် စိတ်ဝင်စားဖွယ်အကြောင်းအရာများ ဝေမျှထားပါသည်။</p>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>လူကြိုက်များသော ပို့စ်များ</h3>
+                <ul class="sidebar-list">
+                    <li><i class="fas fa-heart" style="color: #e42645; margin-right: 5px;"></i> ကျေးဇူးတင်စရာ မိသားစုပုံရိပ်များ</li>
+                    <li><i class="fas fa-heart" style="color: #e42645; margin-right: 5px;"></i> ခရီးသွားမှတ်တမ်းများ</li>
+                    <li><i class="fas fa-heart" style="color: #e42645; margin-right: 5px;"></i> ချက်ပြုတ်နည်းများ</li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>သူငယ်ချင်းများ</h3>
+                <ul class="sidebar-list">
+                    <li><i class="fas fa-user-circle" style="color: var(--primary-color); margin-right: 5px;"></i> မောင်မောင်</li>
+                    <li><i class="fas fa-user-circle" style="color: var(--primary-color); margin-right: 5px;"></i> စုစုလှိုင်</li>
+                    <li><i class="fas fa-user-circle" style="color: var(--primary-color); margin-right: 5px;"></i> ခိုင်ခိုင်ဝင်း</li>
+                    <li><i class="fas fa-user-circle" style="color: var(--primary-color); margin-right: 5px;"></i> အောင်အောင်မြင့်</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span>ပင်မ</span>
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-search"></i>
+            <span>ရှာဖွေရန်</span>
+        </a>
+        <a href="#" class="nav-item" onclick="openModal('photo')">
+            <i class="fas fa-plus-circle"></i>
+            <span>တင်ရန်</span>
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-bell"></i>
+            <span>အသိပေးချက်</span>
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-user"></i>
+            <span>ကျွန်ုပ်</span>
+        </a>
+    </div>
+
+    <!-- Create Post Modal -->
+    <div class="modal" id="createModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">ပို့စ်အသစ်တင်ရန်</h2>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="create-post-input">
+                    <div class="avatar">U</div>
+                    <div>
+                        <h4>User Name</h4>
+                    </div>
+                </div>
+                
+                <textarea placeholder="မင်းရဲ့စိတ်ကူးကို မျှဝေပါ..." id="postContent"></textarea>
+                
+                <label class="file-upload">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p id="uploadText">ဓာတ်ပုံ/ဗီဒီယိုတင်ရန် နှိပ်ပါ</p>
+                    <input type="file" id="fileInput" hidden accept="image/*,video/*">
+                </label>
+                
+                <div id="mediaPreview"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal()">မလုပ်တော့ပါ</button>
+                <button class="btn btn-primary" onclick="createPost()">တင်မည်</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menu toggle functionality
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+        
+        // Modal functions
+        let currentModalType = 'text';
+        
+        function openModal(type) {
+            currentModalType = type;
+            const modal = document.getElementById('createModal');
+            const title = document.getElementById('modalTitle');
+            const uploadText = document.getElementById('uploadText');
+            
+            if (type === 'photo') {
+                title.textContent = 'ဓာတ်ပုံတင်ရန်';
+                uploadText.textContent = 'ဓာတ်ပုံတင်ရန် နှိပ်ပါ';
+            } else if (type === 'video') {
+                title.textContent = 'ဗီဒီယိုတင်ရန်';
+                uploadText.textContent = 'ဗီဒီယိုတင်ရန် နှိပ်ပါ';
+            } else {
+                title.textContent = 'ပို့စ်အသစ်ရေးရန်';
+                uploadText.textContent = 'ဓာတ်ပုံ/ဗီဒီယိုတင်ရန် နှိပ်ပါ';
+            }
+            
+            modal.style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('createModal').style.display = 'none';
+            document.getElementById('mediaPreview').innerHTML = '';
+            document.getElementById('postContent').value = '';
+        }
+        
+        function createPost() {
+            const content = document.getElementById('postContent').value;
+            if (content.trim() !== '' || document.getElementById('mediaPreview').innerHTML !== '') {
+                alert('ပို့စ်တင်ခြင်း အောင်မြင်ပါသည်!');
+                closeModal();
+                // Here you would typically send the data to a server
+            } else {
+                alert('ကျေးဇူးပြု၍ စာသားထည့်သွင်းပါ သို့မဟုတ် မီဒီယာတင်ပါ။');
+            }
+        }
+        
+        // File upload preview
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                const preview = document.getElementById('mediaPreview');
+                
+                reader.onload = function(e) {
+                    if (file.type.includes('image')) {
+                        preview.innerHTML = `<img src="${e.target.result}" class="post-image" alt="Preview">`;
+                    } else if (file.type.includes('video')) {
+                        preview.innerHTML = `
+                            <video controls class="post-image">
+                                <source src="${e.target.result}" type="${file.type}">
+                                သင့်ဘရောက်ဆာက ဗီဒီယိုကို မပြသနိုင်ပါ။
+                            </video>
+                        `;
+                    }
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('createModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+        
+        // Simulate loading more posts on scroll
+        window.addEventListener('scroll', function() {
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 100) {
+                document.querySelector('.loading').style.display = 'flex';
+                setTimeout(function() {
+                    document.querySelector('.loading').style.display = 'none';
+                    // In a real app, you would load more content here
+                }, 1500);
+            }
+        });
+    </script>
+</body>
+</html>
